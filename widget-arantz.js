@@ -2654,6 +2654,19 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
 
             try { startFaceDetect(); } catch (e) {}
 
+            // 26/11/2026: trocou de óculos (ou de cor) sem recarregar a página -> abre direto na etapa da foto, mantendo a
+            // foto do cliente, em vez de mostrar o resultado do óculos anterior.
+            try {
+                var _plProd = location.pathname + '|' + (new URLSearchParams(location.search).get('skuId') || '');
+                if (openModal._prod && openModal._prod !== _plProd && typeof _plTemResultado === 'function' && _plTemResultado()) {
+                    var _r = document.getElementById('q-step-result'); if (_r) _r.style.display = 'none';
+                    var _f = document.getElementById('q-step-photo'); if (_f) _f.style.display = 'flex';
+                    var _c = document.querySelector('.q-card-ia'); if (_c) _c.classList.remove('is-result');
+                    var _i = document.getElementById('q-final-view-img'); if (_i) _i.removeAttribute('src');
+                }
+                openModal._prod = _plProd;
+            } catch (e) {}
+
             plTrackOpen();
 
             // Lazy-load Phosphor Icons na primeira abertura
