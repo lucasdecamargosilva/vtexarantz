@@ -2604,7 +2604,11 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
 
         function startFaceDetect() {
 
-            if (faceDetectPromise) return faceDetectPromise;
+            // 26/11/2026: a VTEX troca de produto SEM recarregar a página. O cache das fotos com rosto era eterno e a foto
+            // do 1º óculos virava a referência de todos os seguintes (cliente provou Noir, Nilo e View e veio sempre o Noir).
+            var _plPath = location.pathname;
+            if (faceDetectPromise && startFaceDetect._path === _plPath) return faceDetectPromise;
+            startFaceDetect._path = _plPath; faceDetectPromise = null; _faceUrls = [];
 
             var _urls = [];
 
@@ -3807,6 +3811,7 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
 
                     try {
 
+                        try { startFaceDetect(); } catch (e) {}   // produto trocado sem recarregar: refaz a detecção deste produto
                         if (faceDetectPromise) { await Promise.race([faceDetectPromise, new Promise(function (r) { setTimeout(r, 4000); })]); }
 
                         if (_faceUrls && _faceUrls.length) {
